@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>VIDEO LAB</title><meta name="claude:search" content="Jeu-simulateur en pixel art pour apprendre à câbler une régie vidéo et audio : on pose des caméras, mélangeurs, consoles, amplis, écrans et réseaux sur un plan, on tire les câbles, et un diagnostic explique les pannes. Missions progressives, mémo, mode bac à sable, sur ordinateur et téléphone."><meta name="description" content="Le bac à sable du signal vidéo et audio">
+<meta name="theme-color" content="#101024"><meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Video Lab">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="style.css"></head>
+<body><canvas id="plan" tabindex="0" aria-label="Plan de l'installation"></canvas>
+<header id="top"><div class="brand"><i class="sun"></i><b>VIDEO LAB</b><span>le bac à sable du signal vidéo</span></div>
+<button id="pill" data-act="diag"></button><nav>
+<button data-act="undo" title="Annuler (Ctrl+Z)">Annuler</button><button data-act="redo" title="Rétablir (Ctrl+Y)">Rétablir</button><button data-act="demo">Exemple</button><button data-act="clear">Vider</button><button data-act="save">Sauver / charger</button><button data-act="sound"></button><button data-act="solo" title="Ctrl+B">Plan seul</button></nav></header>
+<aside id="left"><div class="grip"></div><div class="tabs"><button data-tab="lib">Matériel</button><button data-tab="mis">Missions</button><button data-tab="memo">Mémo</button><button class="fold" data-act="foldL" aria-label="Fermer le volet"></button></div><div class="body" id="lbody"></div></aside>
+<aside id="right"><div class="grip"></div><div class="tabs"><h2 id="rtitle"></h2><button class="fold" data-act="foldR" aria-label="Fermer le volet"></button></div><div class="body" id="rbody"></div></aside>
+<div id="misbar"></div>
+<div id="zoom"><button data-act="zin" aria-label="Zoomer">+</button><button data-act="zout" aria-label="Dézoomer">−</button><button data-act="fit">Tout voir</button></div>
+<div id="modes"><button data-act="zone">Zone</button><button data-act="pan">Bouger</button></div>
+<nav id="bottom"></nav><div id="empty"><h2>Ta régie est vide</h2><button class="gold" data-act="add">Ajouter du matériel</button><button data-act="mis">Choisir une mission</button><button data-act="demo">Charger l'exemple</button></div>
+<div id="quick"></div><div id="modal"></div><div id="toasts" role="status"></div>
+<script type="module" src="app.js"></script></body></html>
