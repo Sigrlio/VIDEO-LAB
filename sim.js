@@ -19,7 +19,7 @@ export const CABLES={
  [USB]:[['','USB',4,[5,5,5,5]]],[SMPTE]:[['','Hybride SMPTE (Lemo 3K.93C)',4,[300,300,300,300]]],[REF]:[['','Coax synchro (BNC)',4,[300,300,300,300]]],
  [DP]:[['','DisplayPort cuivre',4,[5,5,3,3]],['aoc','DisplayPort optique actif',4,[50,50,50,50]]],[PWR]:[['','Rallonge TRUE1 (3G2,5 mm²)',4,[50,50,50,50]]],[LED]:[['','Cat 6 data LED (etherCON)',4,[100,100,100,100]]],
  [TC]:[['','Câble timecode (BNC)',4,[100,100,100,100]]],[COM]:[['','Câble intercom',4,[300,300,300,300]]],[DECT]:[['','Liaison DECT',4,[100,100,100,100]]],[MUX]:[['','Touret opticalCON DUO (monomode)',4,[1e4,1e4,1e4,1e4]]],[XLR]:[['','Câble XLR symétrique',4,[150,150,150,150]],['multi','Multipaire de scène',4,[100,100,100,100]]],[SPK]:[['','Câble HP speakON 2 × 2,5 mm²',4,[50,50,50,50]],['4mm','Câble HP speakON 4 × 4 mm²',4,[80,80,80,80]]],[MHF]:[['','Liaison micro HF',4,[100,100,100,100]]],[VF]:[['','Câble viseur',4,[5,5,5,5]]]};
-const ADV={[SDI]:"Pour aller plus loin : un distributeur au milieu régénère le signal, ou passe en fibre optique.",[HDMI]:"Le HDMI est fait pour les courtes distances : convertis en SDI, prends un câble HDMI optique (actif) ou un kit HDBaseT.",[REF]:"Rapproche le générateur ou ajoute un distributeur de synchro.",[HDBT]:"HDBaseT : ~100 m en HD, ~70 m en 4K, sur du câble Cat6.",[IP]:"Ethernet cuivre : 100 m maximum entre deux équipements. Ajoute un switch au milieu ou passe en fibre.",[USB]:"L'USB ne tient que quelques mètres.",[RF]:"Rapproche le récepteur, prends un émetteur à plus longue portée, ou passe en filaire / fibre.",[DP]:"Le DisplayPort passif ne tient que quelques mètres : passe en fibre ou convertis.",[PWR]:"Une rallonge trop longue fait chuter la tension : rapproche le répartiteur.",[SPK]:"Un câble d'enceinte trop long perd de la puissance et du grave : rapproche l'ampli, ou prends une plus grosse section.",[XLR]:"Passe par un boîtier de scène numérique (Dante).",[MHF]:"Rapproche les antennes de la scène.",[LED]:"Un câble data LED (Cat6) tient 100 m ; au-delà, convertis en fibre."};
+const ADV={[SDI]:"Pour aller plus loin : un distributeur au milieu régénère le signal, ou passe en fibre optique.",[HDMI]:"Le HDMI est fait pour les courtes distances : convertis en SDI, prends un câble HDMI optique (actif) ou un kit HDBaseT.",[REF]:"Rapproche le générateur ou ajoute un distributeur de synchro.",[HDBT]:"HDBaseT : ~100 m en HD, ~70 m en 4K, sur du câble Cat6.",[IP]:"Ethernet cuivre : 100 m maximum entre deux équipements. Ajoute un switch au milieu ou passe en fibre.",[USB]:"L'USB ne tient que quelques mètres.",[RF]:"Rapproche le récepteur, prends un émetteur à plus longue portée, ou passe en filaire / fibre.",[DP]:"Le DisplayPort passif ne tient que quelques mètres : passe en fibre ou convertis.",[PWR]:"Une rallonge trop longue fait chuter la tension : rapproche le répartiteur.",[SPK]:"Un câble d'enceinte trop long perd de la puissance et du grave : rapproche l'ampli, ou prends une plus grosse section.",[XLR]:"Passe par un boîtier de scène numérique (Dante).",[MHF]:"Rapproche les antennes de la scène.",[LED]:"Un câble data LED (Cat6) tient 100 m ; au-delà, passe en fibre avec une paire de CVT."};
 
 export function cableMax(sig,ht,t,range){ if(MOUNT.has(sig))return 1e9; if(sig===RF)return range||150; const L=CABLES[sig]; if(!L)return 100; const c=L.find(x=>x[0]===(ht||''))||L[0]; return c[3][Math.min(Math.max(t,1),c[3].length)-1]; }
 
@@ -89,7 +89,7 @@ export function simulate(S,CAT){
  function mixIn(d,n){ const p=(minis(d)?'h':'s')+n; if(!has(d,p))return null; const s=I(d,p); if(!s)return null; const f=P(d,'fmt');
    if(minis(d)){ if(fam60(s.fmt)!==fam60(f)){ add('err',`${L(d)}, entrée ${n} (${s.src}) : la source est en ${hz(s.fmt)} Hz et le mélangeur en ${hz(f)} Hz. Il convertit la résolution mais pas la cadence : règle la source en ${hz(f)} Hz.`,[d.id],'mx'+d.id+n); return null; } 
      if(tier(s.fmt)>2){ add('err',`${L(d)}, entrée ${n} : la 4K (${s.fmt}) n'est pas acceptée par ce mélangeur HD. Règle la source en 1080, ou passe par un convertisseur de format.`,[d.id],'mx'+d.id+n); return null; } }
-   else if(s.fmt!==f){ add('err',`${L(d)}, entrée ${n} (${s.src}) : arrive en ${s.fmt} alors que le mélangeur est en ${f}. Un mélangeur broadcast exige le même format partout : règle la source en ${f} ou passe par un convertisseur de format.`,[d.id],'mx'+d.id+n); return null; }
+   else if(s.fmt!==f&&!T(d).scal){ add('err',`${L(d)}, entrée ${n} (${s.src}) : arrive en ${s.fmt} alors que le mélangeur est en ${f}. Un mélangeur broadcast exige le même format partout : règle la source en ${f} ou passe par un convertisseur de format.`,[d.id],'mx'+d.id+n); return null; }
    return s; }
  const nIn=d=>T(d).in.filter(x=>VIDEO.has(x[2])).length;
  const mv=d=>({v:1,mv:1,fmt:P(d,'fmt')||'1080p50',src:L(d)+' multiview',id:d.id,t:d.t,hue:205,sync:null,via:[d.id],cab:[],tiles:Array.from({length:Math.min(nIn(d),16)},(_,i)=>MIX.has(T(d).kind)?mixIn(d,i+1):I(d,vins(d)[i][0])),pg:pgm(d),pv:pvw(d)});
@@ -106,6 +106,9 @@ export function simulate(S,CAT){
 
  // Audio
  const joinA=L=>{ L=L.filter(Boolean); if(!L.length)return null; const m=new Map(); L.forEach(s=>s.src.forEach(x=>m.set(x.id,x))); return {a:1,lvl:'line',src:[...m.values()],cab:L.flatMap(s=>s.cab),dan:L.some(s=>s.dan)}; };
+ // Son transporté dans l'image : celui qu'on a inséré, sinon celui de la machine qui lit la vidéo
+ const SOUND=new Set(['laptop','media','media_server','replay']);
+ const soundOf=v=>v.aud||(SOUND.has(CAT.get(v.t)?.kind)&&!v.mv?{a:1,lvl:'line',src:[{id:v.id,t:v.t,n:v.src,music:1}],cab:[]}:null);
  const dante=(d,L)=>{ const s=joinA(L); return {net:1,ctl:[],flows:s?[{key:'da'+d.id,kind:'dante',dev:d.id,name:L_(d),mbps:12,sig:{...s,dan:1}}]:[]}; }, L_=d=>d.label;
  const dflows=d=>{ const n=has(d,'ip')?I(d,'ip'):null; return (n?.flows||[]).filter(f=>f.kind==='dante'&&f.dev!==d.id).map(f=>({...f,sig:{...f.sig,cab:[...f.sig.cab,...(n.cab||[])]}})); };
  const chans=d=>T(d).in.filter(x=>x[2]===XLR);
@@ -136,7 +139,7 @@ export function simulate(S,CAT){
    case 'ndi_enc':return ndi(d,first(d));
    case 'ndi_dec':{ const f=ndiSel(d).cur; return f?thru(f.sig,d):null; }
    case 'ndi_bidir':{ if(P(d,'mode')==='dec'){ if(ot===IP)return null; const f=ndiSel(d,'ipin').cur; return f?thru(f.sig,d):null; } return ot===IP?ndi(d,first(d)):null; }
-   case 'capture_usb':{ const s=I(d,'in'); return s?thru(s,d,{fmt:hd(s.fmt)}):null; }
+   case 'capture_usb':{ const s=first(d); return s?thru(s,d,{fmt:hd(s.fmt)}):null; }
    case 'sw_hdmi':return thru(pick(d),d);
    case 'router':case 'router16':{ const n=mapN(d,i,t.in.length); return n?thru(I(d,'i'+n),d):null; }
    case 'netswitch':case 'netswitch_pro':{ if(ot===RF){ return {...flows(d,t.in.filter(x=>x[2]===IP).map(x=>x[0])),range:t.specs?.porteeM}; } return flows(d,t.in.map(x=>x[0])); }
@@ -156,7 +159,10 @@ export function simulate(S,CAT){
    case 'demux':{ const m=I(d,'m'); if(!m||m.fam!==t.family)return null; const s=m.sigs[i]?.s; const c=inC.get(d.id+':m'); return s?thru(s,d,{cab:[...s.cab,[MUX,c.len]]}):null; }
    case 'mediornet':{ if(ot===MUX)return {fam:'mediornet',sigs:muxSigs(d)}; const L=muxSigs(d), r=d.p.route?.[p]; const x=r==='-'?null:r?L.find(z=>z.key===r):L[i]; return x?.s?thru(x.s,d):null; }
    case 'media_server':{ if(!powered(d))return null; const f=P(d,'fmt'), c=P(d,'content')||'clip'; if(c!=='clip'&&has(d,c)){ const s=I(d,c); return s?thru(s,d,{fmt:f,sync:syncOf(d,f)}):null; } const s=src(d,op[3]<tier(f)?hd(f):f,{sync:syncOf(d,f)}); return s; }
-   case 'led_proc':return {data:1,proc:d.id,px:t.specs?.pixelsParPort||65e4,sig:thru(pick(d),d)};
+   case 'cvt_tx':return {fam:t.family,led:t.in.map(x=>I(d,x[0]))};
+   case 'cvt_rx':{ const m=I(d,'m'); return m?.led&&m.fam===t.family?m.led[i]||null:null; }
+   case 'embed':{ const s=I(d,'sdi'), v=s?.v?s:null; if(ot===XLR)return v?soundOf(v):null; const a=joinA(chans(d).map(x=>I(d,x[0])).filter(x=>x?.a&&x.lvl!=='mic')); return v?thru(v,d,a?{aud:a}:{}):null; }
+   case 'led_proc':{ const x={data:1,proc:d.id,px:t.specs?.pixelsParPort||65e4,sig:thru(pick(d),d)}; return ot===MUX?{fam:'nova',led:Array(10).fill(x)}:x; }
    case 'com_matrix':return {com:t.family}; case 'com_antenna':{ const c=I(d,'com'); return c&&c.com===t.family?c:null; }
    case 'pwr_in':return {pw:[d.id]}; case 'pwr_dist':{ const s=I(d,'in'); return s?{pw:[...s.pw,d.id]}:null; }
    case 'mic':return {a:1,lvl:'mic',src:[{id:d.id,t:d.t,n:L(d),ph:!!t.phantom}],cab:[]};
@@ -201,7 +207,7 @@ export function simulate(S,CAT){
      r.ch=ch; r.scr=ch.length?mv(d):null; if(d.p.rec){ if(!ch.length){ ok('● REC (noir)','err'); add('err',`${L(d)} enregistre… du noir : aucun canal n'a de signal.`,[d.id]); } else { ok(`● REC · ${ch.length} canal(aux)`+(I(d,'tc')?' · TC ext.':''),'rec'); r.rec=true; tcWarn(`${L(d)} : pas de timecode externe sur l'entrée TC : les canaux auront le timecode interne de la machine. Pour caler plusieurs machines, branche un timecode commun.`); } } else if(ch.length)ok(`Prêt · ${ch.length} canal(aux)`); else r.msg='En attente'; }
   else if(k==='replay'){ const n=vins(d).filter(x=>I(d,x[0])).length; r.scr=O(d,'r1'); if(n){ ok(`${n} caméra(s) enregistrée(s) · replay Rec ${P(d,'src')} à ${P(d,'speed')} %`); if(!ref(d)){ r.st='warn'; add('warn',`${L(d)} : un serveur de replay doit être genlocké sur la synchro de la régie, sinon ses replays sautent à la coupe.`,[d.id]); } if(!I(d,'tc')){ r.st='warn'; tcWarn(`${L(d)} : pas de timecode sur l'entrée TC : impossible de retrouver un moment précis du direct. Branche le timecode maître.`); } } else r.msg='Rien à rejouer'; }
   else if(['streamer','bonding','pc_obs'].includes(k)){ const o=O(d,'ip'), s=k==='pc_obs'?(P(d,'srcin')==='ndi'?ndiSel(d).cur?.sig:I(d,'usb')):first(d); r.scr=k==='pc_obs'?s||null:undefined; if(s)ok(P(d,'stream')?`${P(d,'plat')} · ${P(d,'br')||6} Mb/s`:'Prêt, diffusion coupée'); else r.msg='Pas de source'; r.live=!!o?.flows.length; }
-  else if(k==='internet'){ const n=I(d,'ip'), s=n?.flows.find(x=>x.kind==='stream'); if(s){ r.scr=s.sig; r.live=s; ok('EN DIRECT sur '+s.plat); } else { r.scr=null; r.msg='Hors ligne'; if(n?.flows.length){ r.st='err'; r.msg='Flux NDI : pas un stream'; add('err',"Des flux NDI arrivent jusqu'à Internet, mais le NDI ne sort pas du réseau local. Il faut un encodeur de streaming (RTMP) pour diffuser.",[d.id]); } } }
+  else if(k==='internet'){ const n=I(d,'ip'), s=n?.flows.find(x=>x.kind==='stream'); if(s){ r.scr=s.sig; r.live=s; r.aud=soundOf(s.sig); ok('EN DIRECT · '+s.plat+(r.aud?' · avec son':' · muet')); } else { r.scr=null; r.msg='Hors ligne'; if(n?.flows.length){ r.st='err'; r.msg='Flux NDI : pas un stream'; add('err',"Des flux NDI arrivent jusqu'à Internet, mais le NDI ne sort pas du réseau local. Il faut un encodeur de streaming (RTMP) pour diffuser.",[d.id]); } } }
   else if(['mon_sdi','mon_12g','mon_field','tv'].includes(k))show(I(d,'in'));
   else if(['projo','led','monitor','flat','display'].includes(k)){ if(!need())show(pick(d)); }
   else if(k==='projector'){ if(!need()){ const s=pick(d); show(s); const w=P(d,'dist')/P(d,'ratio'), lx=Math.round((t.specs?.lumens||1e4)/(w*w*9/16)); r.lux=lx; r.w=w; if(s){ r.msg+=` · ${w.toFixed(1).replace('.',',')} m · ${lx} lux`; if(lx<300){ r.st='warn'; add('warn',`${L(d)} : image de ${w.toFixed(1).replace('.',',')} m de base pour ${t.specs.lumens.toLocaleString('fr-FR')} lumens, soit environ ${lx} lux : l'image sera pâle dans une salle éclairée. Rapproche le projecteur, prends une optique plus longue ou un projecteur plus puissant.`,[d.id]); } } } }
@@ -212,6 +218,9 @@ export function simulate(S,CAT){
   else if(k==='com_matrix')ok(`${t.brand} · ${t.out.length} ports`);
   else if(['com_antenna','com_panel','com_beltpack'].includes(k)){ const c=I(d,k==='com_beltpack'?'dect':'com'); if(!c)r.msg='Pas relié aux ordres'; else if(c.com!==t.family){ ok('Incompatible','err'); add('err',`${L(d)} ne se connecte qu'aux systèmes de sa gamme : pas d'ordres possibles avec ce système.`,[d.id]); } else { ok('Relié aux ordres'); r.com=1; } }
   else if(k==='rf_rx'||k==='rf_rx_pro'){ const s=I(d,'rf'); if(!s)r.msg='Pas de liaison'; else if(s.fam!==(t.family||'gen')){ ok('Émetteur incompatible','err'); add('err',`${L(d)} : ce récepteur ne parle qu'aux émetteurs de sa gamme. L'émetteur en face n'est pas compatible : pas d'image.`,[d.id]); } else ok(`${fname(s.fmt)} · ~1 image de latence`); }
+  else if(k==='cvt_tx'){ const n=t.in.filter(x=>I(d,x[0])).length; n?ok(`${n} port(s) data sur la fibre`):r.msg='En attente data LED'; }
+  else if(k==='cvt_rx'){ const m=I(d,'m'); if(!m)r.msg='En attente fibre'; else if(!m.led||m.fam!==t.family){ ok('Fibre illisible','err'); add('err',`${L(d)} : cette fibre ne transporte pas de data LED. Il faut un CVT ou une sortie OPT de processeur Novastar en face.`,[d.id]); } else ok(`${m.led.filter(Boolean).length} port(s) data reçu(s)`); }
+  else if(k==='embed'){ const s=I(d,'sdi'), A=chans(d).map(x=>I(d,x[0])).filter(x=>x?.a), v=s?.v?soundOf(s):null; r.vu=A.length||(v?1:0); if(A.some(x=>x.lvl==='mic'))add('warn',`${L(d)} : niveau micro sur une entrée ligne, on n'entendrait presque rien. Passe par une console.`,[d.id]); if(!s?.v)r.msg=A.length?"Son présent, pas d'image":'En attente SDI'; else ok(`${fname(s.fmt)} · `+(A.length?'♪ '+(joinA(A).src.map(x=>x.n).join(', '))+' inséré':v?'♪ '+v.src.map(x=>x.n).join(', '):'pas de son dans ce signal')); }
   else if(k==='mux'){ const n=vins(d).filter(x=>I(d,x[0])).length; n?ok(`${n} signal(aux) sur la fibre`):r.msg='En attente SDI'; }
   else if(k==='demux'){ const m=I(d,'m'); if(!m)r.msg='En attente fibre'; else if(m.fam!==t.family){ ok('Fibre illisible','err'); add('err',`${L(d)} : cette fibre vient d'un multiplexeur d'une autre marque. Un démultiplexeur ${t.brand} ne sait pas la lire.`,[d.id]); } else ok(`${m.sigs.filter(x=>x.s).length} signal(aux) reçu(s)`); }
   else if(k==='mediornet'){ const m=I(d,'min'); if(m&&m.fam!=='mediornet'){ ok('Fibre illisible','err'); add('err',`${L(d)} : la fibre reçue ne vient pas d'un autre MediorNet : impossible de la lire.`,[d.id]); } else ok(`${muxSigs(d).filter(x=>x.s).length} signal(aux) sur le réseau MediorNet`); r.routes=muxSigs(d).filter(x=>x.s); }
@@ -233,7 +242,7 @@ export function simulate(S,CAT){
   else if(k==='t_bnc'){ if(first(d)){ ok('Dédoublé… mais instable','warn'); add('warn',`${L(d)} : un T BNC ne respecte plus l'impédance de 75 Ω. Le signal se réfléchit dans les câbles : images qui sautent, décrochages au pire moment. Remplace-le par un distributeur (DA).`,[d.id]); } else r.msg='En attente SDI'; }
   else if(k==='router'||k==='router16'){ const n=vins(d).filter(x=>I(d,x[0])).length; n?ok(`${n} entrée(s) active(s)`):r.msg='Aucune entrée'; }
   else if(k==='screen_mgr'){ const n=vins(d).filter(x=>I(d,x[0])).length; n?ok(`${n} source(s) · sorties ${P(d,'tgt')}`):r.msg='0 source'; }
-  else if(k==='multiviewer'){ const n=vins(d).filter(x=>I(d,x[0])).length; n?ok(`${n} / 4 sources`):r.msg='En attente'; }
+  else if(k==='multiviewer'){ const n=vins(d).filter(x=>I(d,x[0])).length; n?ok(`${n} / ${vins(d).length} sources`):r.msg='En attente'; }
   else { const s=['scaler','crossconv'].includes(k)?(k==='scaler'?pick(d):first(d)):first(d); if(s){ const o=['scaler','crossconv','fs4'].includes(k)?conv(d,s):s; ok(o.fmt!==s.fmt?`${s.fmt} → ${o.fmt}${ref(d)?' · frame sync':''}`:fname(s.fmt)+(has(d,'ref')?(ref(d)?' · recalé':' · sans REF'):''));
       if(k==='frame_sync'&&!ref(d)){ r.st='warn'; add('warn',`${L(d)} : aucune synchro sur l'entrée REF, l'image passe sans être recalée.`,[d.id]); }
       if(o!==s&&fam60(o.fmt)!==fam60(s.fmt)&&!s.fmt.includes('p25'))add('info',`${L(d)} : conversion de cadence ${hz(s.fmt)} Hz → ${hz(o.fmt)} Hz. Ça marche, mais les mouvements peuvent saccader un peu.`,[d.id]); } else r.msg='En attente '+(vins(d).length===1?SIG[vins(d)[0][2]][0]:'de signal'); }
@@ -292,5 +301,8 @@ export function missionDone(n,S,R){
   case 28:return by('x12').filter(d=>inf(d).play?.src.some(x=>x.t==='qlab')).length>=2&&any(by('ks21'),d=>inf(d).play?.src.some(x=>x.t==='qlab'))&&R.errs===0;
   case 29:return any(by('k12'),d=>{const p=inf(d).play;return p?.dan&&['e845','md421','c414'].every(t=>p.src.some(x=>x.t===t))&&p.cab.some(c=>c[0]===IP&&c[1]>=80);})&&R.errs===0;
   case 30:return by('syva').filter(d=>inf(d).play?.src.some(x=>x.t==='ur1')).length>=2&&any(by('ptrq25k'),d=>shows(d,'laptop'))&&R.errs===0;
+  case 31:return by('absenpl25').some(d=>shows(d,'laptop'))&&R.errs===0&&by('cvt10rx').some(d=>(R.inC.get(d.id+':m')?.len||0)>=180);
+  case 32:return live().some(f=>f.sig?.t==='cam_broadcast'&&f.sig.aud?.src.some(x=>x.t==='ur1'))&&R.errs===0;
+  case 33:return by('k12').filter(d=>inf(d).play?.src.some(x=>x.t==='laptop')).length>=2&&by('ebpu2220').some(d=>shows(d,'laptop'))&&R.errs===0;
  } return false; }
 export const PREWIRE={26:[[1,'o1',2,'c1',10],[2,'l',3,'in',10],[4,'p1',3,'pwr',10]],14:[[1,'s1',2,'in',5],[2,'o1',3,'in',10],[2,'o2',4,'in',10]]};
