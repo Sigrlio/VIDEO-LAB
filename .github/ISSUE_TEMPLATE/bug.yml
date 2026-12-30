@@ -1,0 +1,24 @@
+name: Signaler un bug
+description: Quelque chose ne marche pas comme prévu
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: textarea
+    id: probleme
+    attributes:
+      label: Que se passe-t-il ?
+      description: Ce que tu as fait, ce que tu attendais, ce que tu as vu. Une capture aide beaucoup.
+    validations:
+      required: true
+  - type: dropdown
+    id: support
+    attributes:
+      label: Où ?
+      options: [Navigateur sur PC ou Mac, APK Android, Navigateur Android, iPhone ou iPad]
+    validations:
+      required: true
+  - type: input
+    id: mission
+    attributes:
+      label: Mission ou appareil concerné
+      placeholder: "Exemple : mission 7, ou ATEM 2"

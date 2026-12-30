@@ -1,0 +1,12 @@
+name: Proposer une idée
+description: Un appareil, une mission ou une amélioration à ajouter
+title: "[Idée] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idee
+    attributes:
+      label: Ton idée
+      description: Décris-la et dis à quoi elle servirait sur le terrain.
+    validations:
+      required: true
