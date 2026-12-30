@@ -122,6 +122,10 @@ L'historique des versions est dans le [CHANGELOG](CHANGELOG.md).
 
 [Ouvrir un ticket](https://github.com/Sigrlio/VIDEO-LAB/issues/new/choose) : un modèle guide la saisie.
 
+## Licence
+
+© 2026 Sigrlio, tous droits réservés. L'app est libre d'utilisation, mais le projet ne peut pas être copié ni republié sans autorisation. Détails dans [LICENSE](LICENSE).
+
 ---
 
 <sub>Les noms de marques et de produits appartiennent à leurs propriétaires et servent uniquement à identifier le matériel simulé. Video Lab n'est affilié à aucun fabricant.</sub>
