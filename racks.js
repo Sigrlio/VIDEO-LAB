@@ -215,6 +215,6 @@ export function initRacks(api){ const {DATA,CAT,CATS,store,play,toast,esc,norm}=
  addEventListener('resize',()=>{ if(open&&!home)fit(true); });
 
  racks=(store.get('racks',[])||[]).map(r=>K.cleanRack(r,CAT)).filter(Boolean); types();
- return { show, close, panel, drawMini, get open(){return open;}, purge(S){ const n=racks.length; racks=racks.filter(r=>!r.del||S.devs.some(d=>d.t===r.id)); if(racks.length!==n){saveAll();types();} },
+ return { show, close, panel, drawMini, back(){ if(mob()&&sheet){sheetTo('');play('click');} else if(home)close(); else RA.quit(); }, get open(){return open;}, purge(S){ const n=racks.length; racks=racks.filter(r=>!r.del||S.devs.some(d=>d.t===r.id)); if(racks.length!==n){saveAll();types();} },
   // Racks livrés avec un texte de sauvegarde : ajoutés à la bibliothèque, sans écraser un rack local différent
   adopt(o){ const L=Array.isArray(o?.racks)?o.racks:[]; if(!L.length)return o; const map=new Map(); for(const x of L){ const r=K.cleanRack(x,CAT); if(!r)continue; delete r.del; const old=racks.find(y=>y.id===r.id); const same=(a,b)=>JSON.stringify({...a,stars:0,del:0})===JSON.stringify({...b,stars:0,del:0}); if(old&&same(old,r)){ delete old.del; continue; } if(old){ const n=K.newRack('').id; map.set(r.id,n); r.id=n; } racks.push(r); } saveAll(); types(); const S=o.S||o; if(!map.size||!Array.isArray(S.devs))return o; const Z={...S,devs:S.devs.map(d=>map.has(d.t)?{...d,t:map.get(d.t)}:d)}; return o.S?{...o,S:Z}:Z; } }; }
