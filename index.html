@@ -7,13 +7,13 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="style.css"></head>
 <body><canvas id="plan" tabindex="0" aria-label="Plan de l'installation"></canvas>
 <header id="top"><div class="brand"><i class="sun"></i><b>VIDEO LAB</b><span>le bac à sable du signal vidéo</span></div>
-<button id="pill" data-act="diag"></button><nav>
-<button data-act="undo" title="Annuler (Ctrl+Z)">Annuler</button><button data-act="redo" title="Rétablir (Ctrl+Y)">Rétablir</button><button data-act="demo">Exemple</button><button data-act="clear">Vider</button><button data-act="save">Sauver / charger</button><button data-act="sound"></button><button data-act="solo" title="Ctrl+B">Plan seul</button></nav></header>
+<button id="pill" data-act="diag" title="Ouvrir le diagnostic"></button><nav>
+<button data-act="undo" title="Annuler (Ctrl+Z)" aria-label="Annuler">Annuler</button><button data-act="redo" title="Rétablir (Ctrl+Y)" aria-label="Rétablir">Rétablir</button><button data-act="save">Sauver / charger</button><button data-act="solo" title="Cacher ou montrer les volets (Ctrl+B)">Plan seul</button><button data-act="more">Menu</button></nav></header>
+<nav id="railL" class="rail" aria-label="Volet gauche"><button data-act="lib"><i>▤</i>Matériel</button><button data-act="mis"><i>⚑</i>Missions</button><button data-act="memo"><i>≡</i>Mémo</button></nav><nav id="railR" class="rail" aria-label="Volet droit"><button data-act="insp"></button></nav>
 <aside id="left"><div class="grip"></div><div class="tabs"><button data-tab="lib">Matériel</button><button data-tab="mis">Missions</button><button data-tab="memo">Mémo</button><button class="fold" data-act="foldL" aria-label="Fermer le volet"></button></div><div class="body" id="lbody"></div></aside>
 <aside id="right"><div class="grip"></div><div class="tabs"><h2 id="rtitle"></h2><button class="fold" data-act="foldR" aria-label="Fermer le volet"></button></div><div class="body" id="rbody"></div></aside>
 <div id="misbar"></div>
-<div id="zoom"><button data-act="zin" aria-label="Zoomer">+</button><button data-act="zout" aria-label="Dézoomer">−</button><button data-act="fit">Tout voir</button></div>
-<div id="modes"><button data-act="zone">Zone</button><button data-act="pan">Bouger</button></div>
-<nav id="bottom"></nav><div id="empty"><h2>Ta régie est vide</h2><button class="gold" data-act="add">Ajouter du matériel</button><button data-act="mis">Choisir une mission</button><button data-act="demo">Charger l'exemple</button></div>
+<div id="zoom"><button data-act="zone" aria-label="Sélectionner une zone" title="Sélectionner une zone"></button><button data-act="zin" aria-label="Zoomer">+</button><button data-act="zout" aria-label="Dézoomer">−</button><button data-act="fit" aria-label="Tout voir">Tout voir</button><button data-act="tidy" title="Aligner les appareils dans le sens du signal">Ranger</button></div>
+<nav id="bottom"></nav><div id="empty"><h2>Ta régie est vide</h2><button class="gold" data-act="lib">Ajouter du matériel</button><button data-act="mis">Choisir une mission</button><button data-act="demo">Charger l'exemple</button></div>
 <div id="quick"></div><div id="modal"></div><div id="toasts" role="status"></div>
 <script type="module" src="app.js"></script></body></html>
