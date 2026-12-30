@@ -153,6 +153,10 @@ export function simulate(S,CAT){
  const dflows=(d,local)=>flows(d,'dante',local).filter(f=>f.sig);
  const chans=d=>T(d).in.filter(x=>x[2]===XLR);
  function apre(d){ return chans(d).map(x=>{ if(d.p.mute?.includes(x[0]))return null; const s=I(d,x[0]); if(!s?.a)return null; if(T(d).line&&s.lvl==='mic'){ add('warn',`${L(d)} : c'est une entrée ligne, sans préampli. Un micro branché dessus est presque inaudible : passe par une console ou un boîtier de scène.`,[d.id]); return null; } const mu=s.src.filter(z=>z.ph&&s.lvl==='mic'); if(mu.length&&!P(d,'p48')){ add('warn',`${mu[0].n} : micro statique sans alimentation, la voie reste muette. Active le 48 V sur ${L(d)}.`,[mu[0].id,d.id]); return null; } return {...s,lvl:'line',src:s.src.map(z=>({...z,ph:false}))}; }); }
+ // Splitter actif : quelle entrée alimente la sortie i (voies liées des boîtiers de presse), et d'où vient le 48 V
+ const splitIn=(d,i)=>{ const m=P(d,'mode'); return 'c'+(1+(m==='16'?0:m==='8'?i&2:m==='12'?(i<3?0:3):i)); };
+ const p48In=(d,i)=>P(d,'inp')!=='line'&&(P(d,'p48')||(T(d).sense&&['oa','ob'].some(g=>{ const x=dev.get(outC.get(d.id+':'+g+(i+1))?.b.d); return x&&['console','stagebox'].includes(T(x).kind)&&!T(x).line&&P(x,'p48'); })));
+ const noPh=(s,z)=>s.lvl==='mic'&&!z&&s.src.some(x=>x.ph);
  const amix=d=>joinA([...apre(d),...dflows(d).map(f=>f.sig)]);
 
  function calc(d,p){ const t=T(d), k=t.kind, op=port(d,'out',p), ot=op?.[2], i=+(/\d+$/.exec(p)?.[0]||1)-1;
@@ -206,6 +210,8 @@ export function simulate(S,CAT){
    case 'hf_rx':return ot===IP?null:hfIn(d,i+1);
    case 'console':case 'djmix':return ot===IP?null:amix(d);
    case 'stagebox':return ot===IP?null:joinA(dflows(d).map(f=>f.sig));
+   case 'asplit':{ const c=splitIn(d,i), s=I(d,c), z=p48In(d,+c.slice(1)-1); if(!s?.a||noPh(s,z))return null; const up=t.sense?P(d,'gain')==='40'&&p[1]!=='c':P(d,'inp')==='mic'; return {...s,lvl:s.lvl==='mic'&&!up?'mic':'line',src:s.src.map(x=>({...x,ph:false}))}; }
+   case 'adyn':{ const s=I(d,'c'+(i+1)); return s?.a&&!noPh(s,0)?s:null; }
    case 'aproc':return I(d,'in'+(i%2+1))||I(d,'in1');
    case 'amp':{ if(!powered(d))return null; const s=I(d,'i'+(i+1)); return s?.a?{...s,lvl:'hp',amp:t.family,ampId:d.id}:null; }
    case 'iem_tx':{ const s=I(d,'in'); return s?.a?{...s,rf:t.family}:null; }
@@ -270,6 +276,12 @@ export function simulate(S,CAT){
   else if(k==='player')ok('Sortie ligne');
   else if(k==='hf_rx'){ let n=0; for(const x of ['r1','r2']){ const s=I(d,x); if(!s)continue; if(s.rf!==t.family){ r.st='err'; add('err',`${L(d)} : ce récepteur ne parle qu'aux émetteurs de sa gamme. « ${s.src[0].n} » n'est pas compatible : pas de son.`,[d.id]); } else n++; } r.vu=n; if(n)ok(`${n} micro(s) reçu(s)`,r.st==='err'?'err':'ok'); else r.msg=r.st==='err'?'Émetteur incompatible':'Pas de micro HF'; }
   else if(k==='console'||k==='djmix'||k==='stagebox'){ const L=chans(d).filter(x=>I(d,x[0])).length, D=dflows(d); if(k!=='stagebox'||t.out.some(x=>x[2]===XLR&&outC.has(d.id+':'+x[0])))D.forEach(use); const m=k==='stagebox'?joinA(apre(d)):amix(d); r.vu=m?m.src.length:0; r.srcs=m?.src||[]; if(L||D.length)ok(`${L} voie(s)`+(D.length?` · ${D.length} flux Dante`:'')+(P(d,'p48')?' · 48 V':''),m||k==='stagebox'?'ok':'warn'); else r.msg='Aucune source'; }
+  else if(k==='asplit'){ const A=chans(d).filter(x=>I(d,x[0])?.a); r.vu=A.length; let bad=0;
+     for(const x of A){ const s=I(d,x[0]), i=+x[0].slice(1)-1, z=p48In(d,i); if(noPh(s,z)){ bad++; const m=s.src.find(q=>q.ph); add('warn',`${m.n} : micro statique sans alimentation, il reste muet sur toutes les sorties. ${P(d,'inp')==='line'?`Passe les entrées de ${L(d)} sur « Micro », puis active le 48 V.`:`Active le 48 V sur ${L(d)}${t.sense?', ou sur la console branchée en sortie A ou B':' : celui des consoles ne traverse pas ce splitter'}.`}`,[m.id,d.id]); } else if(P(d,'inp')==='line'&&s.lvl==='mic'){ bad++; add('warn',`${L(d)} : un micro sur une entrée réglée en ligne, le son est presque inaudible. Passe les entrées sur « Micro ».`,[d.id]); } }
+     const idle=A.filter(x=>t.out.every((o,i)=>splitIn(d,+/\d+$/.exec(o[0])[0]-1)!==x[0])); if(idle.length){ bad++; add('warn',`${L(d)} : ${idle.map(x=>x[1]).join(', ')} ne sort nulle part avec cette répartition. Change la répartition ou l'entrée utilisée.`,[d.id]); }
+     if(A.length)ok(`${A.length} entrée(s) · ${t.out.filter(o=>outC.has(d.id+':'+o[0])).length} sortie(s)`+(A.some(x=>p48In(d,+x[0].slice(1)-1))?' · 48 V':''),bad?'warn':'ok'); else r.msg='En attente audio'; }
+  else if(k==='adyn'){ const A=chans(d).map(x=>I(d,x[0])).filter(s=>s?.a); r.vu=A.length; if(!A.length)r.msg='En attente audio'; else { const mic=A.some(s=>s.lvl==='mic'), same=A.length===2&&!P(d,'link')&&A[0].src.map(x=>x.id).sort().join()===A[1].src.map(x=>x.id).sort().join(); ok(`${t.fx} · ${A.length} canal(aux)`+(P(d,'link')?' liés':''),mic||same?'warn':'ok');
+     if(mic)add('warn',`${L(d)} : niveau micro sur une entrée ligne. Il n'a ni préampli ni 48 V : place-le après une console ou un récepteur HF.`,[d.id]); else if(same)add('warn',`${L(d)} : les deux canaux traitent le même son stéréo sans être liés, l'image peut se déplacer d'un côté à l'autre. Active « Lier les deux canaux ».`,[d.id]); } }
   else if(k==='aproc'){ I(d,'in1')||I(d,'in2')?ok('Signal traité'):r.msg='En attente audio'; }
   else if(k==='amp'){ if(!need()){ const n=t.in.filter(x=>x[2]===XLR&&I(d,x[0])).length; r.vu=n; for(const x of t.in){ const s=x[2]===XLR&&I(d,x[0]); if(s&&s.lvl==='mic'){ r.st='warn'; add('warn',`${L(d)} : niveau micro sur une entrée ligne, le son est presque inaudible. Passe par une console.`,[d.id]); } } n?ok(`${n} canal(aux) actif(s)`,r.st==='warn'?'warn':'ok'):r.msg='En attente audio'; } }
   else if(k==='speaker'){ const s=I(d,'in'); if(s?.a){ r.play=s; ok('♪ '+s.src.map(x=>x.n).join(', ')); if(t.amps&&!t.amps.includes(dev.get(s.ampId)?.t)){ r.st='warn'; add('warn',`${L(d)} : le ${T(dev.get(s.ampId)).name} n'a ni le preset ni la puissance pour cette enceinte. Il lui faut un ${t.amps.map(x=>CAT.get(x).name).join(' ou ')}.`,[d.id]); } if(s.amp!==t.family){ r.st='warn'; add('warn',`${L(d)} : l'ampli n'est pas de la même marque, il n'a pas le preset de cette enceinte. Le son est mal corrigé et l'enceinte moins bien protégée.`,[d.id]); } } else r.msg='Silence'; }

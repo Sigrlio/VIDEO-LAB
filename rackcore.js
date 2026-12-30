@@ -13,7 +13,7 @@ mctrl4k 2 6 4.6 30|vx1000 2 6 6.2 95|vx600 1 6 4 28|novaprouhdjr 3 6 6.3 70|nova
 aquilonrs1 4 6 20 500|aquilonrs2 4 6 22 600|aquilonrs4 5 6 28 900|aquiloncplus 5 6 28 900|ascender48 4 6 19 285|ascender32 4 6 18 270|pulse2 2 6 6.2 70|pulse4k 2 6 7.6 80|quickvu 2 6 6.2 70|e2gen2 4 6 31 1100|s34k 3 6 24 826|pds4k 2 6 6.2 151|pds902 1 6 5.7 100|vp440 1 6 2.7 40
 d3gx2c 4 6 22 1400|d3vx4 4 6 21 1200|d3ex2 2 6 11 800|watchout 4 6 18 700|modulokinetic 4 6 18 900|moduloplayer 4 6 15 600|millumin 3 3 4 300|resolume 4 6 16 600|xpresscue 1 6 2 60|brightsign 1 2 .5 15|wavessystem 1 6 2.5 40|pcregie 4 6 14 180|picturallpro 4 6 20 700|vnode6 4 6 17 700|moduloplayernano 1 3 2.5 150
 artist 2 6 6.5 150|riedel1000 1 6 2.5 25|riedel2000 1 6 2.6 35|fs2base 1 6 4 60|helixms 1 6 3 60
-true1dist 1 6 3 0|ur4d 1 6 4.8 20|ad4d 1 6 4.8 26|psm1000 1 6 4.8 30|dt168 4 6 4.5 30|la_p1 1 6 4.5 40|rio1608 3 6 9 90|rio3224 5 6 15.5 120|ri8 1 6 3 25|ro8 1 6 3 25
+true1dist 1 6 3 0|ur4d 1 6 4.8 20|ad4d 1 6 4.8 26|psm1000 1 6 4.8 30|dt168 4 6 4.5 30|la_p1 1 6 4.5 40|rio1608 3 6 9 90|rio3224 5 6 15.5 120|ri8 1 6 3 25|ro8 1 6 3 25|sqone8 2 6 4.5 35|dn1248 3 6 7.4 75|kickbox4x4r 1 6 3.3 20|ds201 1 6 3.4 9|dl241 1 6 3.2 9
 la4x 2 6 11.3 700|la8 2 6 12.2 1200|la12x 2 6 14.5 1600|nxamp 2 6 15.7 700`.split(/[|\n]/).map(l=>{const [id,u,w,kg,W]=l.trim().split(' ');return [id,{u:+u,w:+w,kg:+kg,W:+W}];}));
 // Accessoires de rack : aucun signal, mais un vrai rack en a toujours
 export const ACC=new Map([['_blank1',{n:'Obturateur 1U',u:1,w:6,kg:.4,W:0,b:'Plaque pleine : l’air chaud ne revient plus en façade'}],['_blank2',{n:'Obturateur 2U',u:2,w:6,kg:.7,W:0,b:'Plaque pleine, deux unités'}],['_vent1',{n:'Grille d’aération 1U',u:1,w:6,kg:.4,W:0,b:'Laisse respirer un appareil qui chauffe'}],['_brush1',{n:'Passe-câbles à brosse 1U',u:1,w:6,kg:.5,W:0,b:'Fait passer des câbles vers la façade, proprement'}],['_drawer2',{n:'Tiroir 2U',u:2,w:6,kg:4.5,W:0,b:'Adaptateurs, piles, gaffer et tournevis'}]]);
@@ -94,7 +94,7 @@ export function bench(R,CAT,o={}){ const off=new Set(o.off||[]), typ=typeOf(R,CA
    case DP:{const e=A('socket16','Prise d’essai'),t=[...CAT.values()].find(t=>t.kind==='media_server'&&t.out.some(q=>q[2]===DP));if(!t)return null;const x=A(t.id,'Serveur média d’essai',{fmt:fm(t.id,'1080p50')},280);if(t.in.some(q=>q[0]==='pwr'))C(e,'p1',x,'pwr');return [x,t.out.find(q=>q[2]===DP)[0],x];}
    case REF:return [...refOut(),0]; case TC:{const x=A('spg8000a','Timecode d’essai');return [x,'t1',x];}
    case PWR:{ if(!power||pk===6){power=A('p17tri32','Arrivée 32 A d’essai');pk=0;} return [power,'p'+(++pk),power]; }
-   case XLR:{ const n=++nm; if(T.kind==='console'||T.kind==='stagebox'){const x=A('e845','Micro '+n);return x&&[x,'o1',x];} const x=A('qlab','Musique '+n);return x&&[x,'o1',x]; }
+   case XLR:{ const n=++nm; if(['console','stagebox','asplit'].includes(T.kind)){const x=A('e845','Micro '+n);return x&&[x,'o1',x];} const x=A('qlab','Musique '+n);return x&&[x,'o1',x]; }
    case MHF:{ const f=fam('hf_tx',T.family); if(!f)return null; const x=A(f,'Micro HF '+(++nm)); return [x,'rf',x]; }
    case SMPTE:{ const f=fam('cam_head',T.family); if(!f)return null; const n=++nc,x=A(f,'Tête caméra '+n,{fmt:fm(f,fmt)},HU[(n-1)%HU.length]),l=A('cj20','Optique'); C(l,'m',x,'lens'); return [x,'smpte',x]; }
    case COM:{ const f=fam('com_matrix',T.family); if(!f)return null; const x=A(f,'Matrice d’essai'); return [x,CAT.get(f).out.find(q=>q[2]===COM)[0],x]; }

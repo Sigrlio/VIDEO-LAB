@@ -1,5 +1,9 @@
 # Historique des versions
 
+## 3.1 (30 décembre 2026)
+- 6 appareils audio ajoutés, soit 464 au total : splitters micro Klark Teknik Square ONE et DN1248 Plus, boîtiers de presse Drawmer Kickbox 4x4 et 4x4R, noise gate Drawmer DS201, compresseur Drawmer DL241.
+- Splitters réalistes : niveau micro ou ligne, sorties isolées, 48 V qui passe ou non selon l'appareil, voies regroupées sur les boîtiers de presse.
+
 ## 3.0 (30 décembre 2026)
 - 31 nouvelles missions, soit 64 au total, classées en 18 thèmes.
 - Moteur plus réaliste : réseau IP dans les deux sens avec calcul du débit, boucles réseau signalées, disjoncteurs, règles de cadence.

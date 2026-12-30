@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-3.0-ffaa2b" alt="Version 3.0">
+  <img src="https://img.shields.io/badge/version-3.1-ffaa2b" alt="Version 3.1">
   <img src="https://img.shields.io/badge/PC%20%C2%B7%20Android%20%C2%B7%20iPhone-262950" alt="PC, Android, iPhone">
   <img src="https://img.shields.io/badge/hors%20ligne-oui-3ddc84" alt="Fonctionne hors ligne">
   <img src="https://img.shields.io/badge/JavaScript-sans%20build-f7df1e" alt="JavaScript sans build">
@@ -35,7 +35,7 @@
 
 | | |
 |---|---|
-| **Construire** | 458 appareils en 15 familles : caméras, optiques, synchro, convertisseurs, grilles, réseau, mélangeurs, media servers, écrans, micros, consoles, amplis, enceintes, intercom, électricité. |
+| **Construire** | 464 appareils en 15 familles : caméras, optiques, synchro, convertisseurs, grilles, réseau, mélangeurs, media servers, écrans, micros, consoles, splitters, amplis, enceintes, intercom, électricité. |
 | **Comprendre** | Un diagnostic en direct : câble trop long, formats incompatibles, synchro absente, réseau saturé, disjoncteur qui saute. Chaque panne est expliquée, avec la solution. |
 | **Progresser** | 64 missions classées en 18 thèmes, de « Première image » à la plénière complète, avec un indice si on bloque. |
 | **Monter ses racks** | Un atelier pour visser les appareils, câbler l'arrière, tester sous tension, puis réutiliser le rack comme un appareil. |
